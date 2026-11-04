@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+{% block title %}Profil Saya{% endblock %}
+{% block content %}
+</style>
+<style>
+body, html {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e2e8f0 0%, #2563eb 100%);
+    margin: 0;
+    padding: 0;
+}
+.profile-bg {
+    min-height: 100vh;
+    width: 100vw;
+    position: fixed;
+    top: 0; left: 0;
+    background: linear-gradient(135deg, #e2e8f0 0%, #2563eb 100%);
+    z-index: 0;
+}
+.profile-card {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    border-radius: 2rem;
+    box-shadow: 0 8px 32px 0 rgba(31,38,135,0.10);
+    max-width: 600px;
+    margin: 4rem auto 2rem auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    text-align: center;
+}
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    box-shadow: 0 4px 24px rgba(255,106,136,0.18);
+    margin: -90px auto 1rem auto;
+    background: #fff;
+    overflow: hidden;
+    border: 6px solid #fff;
+    position: relative;
+    z-index: 10;
+}
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.edit-profile-icon {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    margin-left: 40px;
+    transform: translateX(-50%);
+    background: #2563eb;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 20;
+}
+.edit-profile-icon:hover {
+    background: #ffb86c;
+}
+.edit-profile-icon i {
+    font-size: 16px;
+}
+.profile-section {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(31,38,135,0.10);
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+}
+.section-header {
+    margin-bottom: 1.5rem;
+}
+.section-header h3 {
+    color: #444;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.section-header h3 i {
+    color: #2563eb;
+}
+.places-list, .comments-list {
+    display: grid;
+    gap: 1.5rem;
+}
+.list-item {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    gap: 1rem;
+    align-items: center;
+}
+.list-item-image {
+    width: 100px;
+    height: 100px;
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+.list-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.list-item-content h4 {
+    color: #444;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+}
+.list-item-meta {
+    color: #888;
+    font-size: 0.9rem;
+}
+.comment-text {
+    color: #666;
+    margin: 0.5rem 0;
+    font-size: 1rem;
+}
+.comment-date {
+    color: #888;
+    font-size: 0.9rem;
+}
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s;
+}
+.btn-primary {
+    background: #ff6a88;
+    color: white;
+    text-decoration: none;
+    margin-right: 0.8rem;
+}
+.btn-danger {
+    background: #ff4757;
+    color: white;
+    margin-right: 0.8rem;
+}
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+.empty-state {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    text-align: center;
+}
+.empty-state i {
+    color: #ff6a88;
+    opacity: 0.5;
+    margin-bottom: 1rem;
+}
+.empty-state p {
+    color: #666;
+    margin: 0;
+}
+@media (max-width: 700px) {
+    .list-item {
+        grid-template-columns: 1fr;
+    }
+    .list-item-image {
+        width: 100%;
+        height: 200px;
+    }
+}
+.profile-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #444;
+    margin-bottom: 0.5rem;
+}
+.profile-location {
+    color: #888;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+.profile-bio {
+    color: #666;
+    font-size: 1.05rem;
+    margin-bottom: 2rem;
+}
+.profile-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-bottom: 2rem;
+}
+.profile-stat {
+    text-align: center;
+}
+.profile-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #444;
+}
+.profile-stat-label {
+    color: #888;
+    font-size: 1rem;
+}
+.profile-actions {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+.profile-action {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ff6a88;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    outline: none;
+    transition: color 0.2s;
+}
+.profile-action:hover {
+    color: #ffb86c;
+}
+.profile-showmore {
+    margin-top: 2rem;
+    background: linear-gradient(90deg, #2563eb 0%, #99bef3 100%);
+    color: #fff;
+    border: none;
+    border-radius: 2rem;
+    padding: 0.85rem 2.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(255,106,136,0.10);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.profile-showmore:hover {
+    background: linear-gradient(90deg, #2563eb 0%, #99bef3 100%);
+}
+@media (max-width: 700px) {
+    .profile-card {
+        max-width: 98vw;
+        margin: 2rem auto;
+        padding: 1.5rem 0.5rem 1.5rem 0.5rem;
+    }
+    .profile-stats {
+        gap: 1.2rem;
+    }
+}
+</style>
+<div class="profile-bg"></div>
+<div class="profile-card">
+    <div class="profile-avatar">
+        {% if user.profile_image %}
+            {% if user.profile_image.startswith('http') %}
+                <img src="{{ user.profile_image }}" alt="avatar">
+            {% else %}
+                <img src="{{ url_for('static', filename=user.profile_image) }}" alt="avatar">
+            {% endif %}
+        {% else %}
+            <img src="{{ url_for('static', filename='images/default-avatar.png') }}" alt="avatar">
+        {% endif %}
+    </div>
+    <div>
+        <label for="profile_image" class="edit-profile-icon">
+            <i class="fas fa-camera"></i>
+        </label>
+    </div>
+    <div class="profile-name">{{ user.username }}</div>
+    <div class="profile-location">{{ user.location or '' }}</div>
+    <div class="profile-bio">
+        {% if user.bio %}{{ user.bio }}{% else %}Belum ada bio.{% endif %}
+    </div>
+    <div class="profile-stats">
+        <div class="profile-stat">
+            <div class="profile-stat-value">{{ saved_places|length }}</div>
+            <div class="profile-stat-label">Destinasi</div>
+        </div>
+        <div class="profile-stat">
+            <div class="profile-stat-value">{{ user_comments|length }}</div>
+            <div class="profile-stat-label">Komentar</div>
+        </div>
+        <div class="profile-stat">
+            <div class="profile-stat-value">{{ categories|length }}</div>
+            <div class="profile-stat-label">Kategori Favorit</div>
+        </div>
+    </div>
+    <form method="POST" action="{{ url_for('main.profile') }}" enctype="multipart/form-data" style="margin-bottom:2rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:flex; flex-direction:column; gap:1rem; align-items:center;">
+            <input type="file" name="profile_image" id="profile_image" accept="image/*" style="display: none;">
+            <input type="text" name="location" value="{{ user.location or '' }}" placeholder="Tempat Tinggal" style="padding:0.7rem 1.2rem; border-radius:2rem; border:1px solid #eee; width:80%;">
+            <input type="date" name="dob" value="{{ user.dob.isoformat() if user.dob else '' }}" style="padding:0.7rem 1.2rem; border-radius:2rem; border:1px solid #eee; width:80%;">
+            <input type="text" name="phone" value="{{ user.phone or '' }}" placeholder="No. Telepon" style="padding:0.7rem 1.2rem; border-radius:2rem; border:1px solid #eee; width:80%;">
+            <div style="width:80%; text-align:left;">
+                <label style="font-weight:600; color:#2563eb;">Preferensi Kategori Wisata:</label>
+                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;">
+                    {% for cat in categories %}
+                        <label style="background:#ececec; color:#64748b; border-radius:1rem; padding:0.3rem 1rem; font-size:0.95em; cursor:pointer;">
+                            <input type="checkbox" name="preferred_categories" value="{{ cat }}" {% if cat in user_prefs %}checked{% endif %} style="margin-right:6px;">
+                            {{ cat }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="profile-showmore" style="margin-top:1.5rem;">Simpan Perubahan</button>
+    </form>
+    <button class="profile-showmore" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});">Show more</button>
+</div>
+</div>
+<div class="profile-section">
+    <div class="section-header">
+        <h3><i class="fas fa-bookmark"></i> Daftar Destinasi Tersimpan</h3>
+    </div>
+
+    <div class="section-content">
+        {% if saved_places %}
+            <div class="places-list">
+                {% for p in saved_places %}
+                    <div class="list-item">
+                        <div class="list-item-image">
+                            {% if p.image_path.startswith('http') %}
+                                {% set _img = p.get('thumb_path') or p.get('image_path') %}
+                                {% if _img and _img.startswith('http') %}
+                                    <img src="{{ _img }}" alt="{{ p.Place_Name }}">
+                                {% else %}
+                                    <img src="{{ url_for('static', filename=_img) }}" alt="{{ p.Place_Name }}">
+                                {% endif %}
+                            {% else %}
+                                <img src="{{ url_for('static', filename=p.image_path) }}" alt="{{ p.Place_Name }}">
+                            {% endif %}
+                        </div>
+                        <div class="list-item-content">
+                            <h4>{{ p.Place_Name }}</h4>
+                            <div class="list-item-meta">
+                                <span><i class="fas fa-tag"></i> {{ p.Category }}</span>
+                                <span style="margin-left: var(--spacing-sm);"><i class="fas fa-map-marker-alt"></i> {{ p.City }}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: var(--spacing-xs);">
+                            <a href="{{ url_for('main.place_detail', place_id=p.Place_Id) }}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> Lihat
+                            </a>
+                            <form method="POST" action="{{ url_for('main.save_recommendation', place_id=p.Place_Id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state" style="text-align: center; padding: var(--spacing-xl);">
+                <i class="fas fa-bookmark" style="font-size: 3rem; color: #99bef3; margin-bottom: var(--spacing-md);"></i>
+                <p>Belum ada destinasi tersimpan. Simpan rekomendasi dari halaman rekomendasi untuk menambahkannya.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div class="profile-section">
+    <div class="section-header">
+        <h3><i class="fas fa-comments"></i> Histori Komentar Anda</h3>
+    </div>
+
+    <div class="section-content">
+        {% if user_comments %}
+            <div class="comments-list">
+                {% for c in user_comments %}
+                    <div class="list-item">
+                        <div class="list-item-image">
+                            {% if c.image_path %}
+                                {% if c.image_path.startswith('http') %}
+                                    {% set _img = c.get('thumb_path') or c.get('image_path') %}
+                                    {% if _img and _img.startswith('http') %}
+                                        <img src="{{ _img }}" alt="{{ c.place_name }}">
+                                    {% else %}
+                                        <img src="{{ url_for('static', filename=_img) }}" alt="{{ c.place_name }}">
+                                    {% endif %}
+                                {% else %}
+                                    <img src="{{ url_for('static', filename=c.image_path) }}" alt="{{ c.place_name }}">
+                                {% endif %}
+                            {% else %}
+                                <img src="{{ url_for('static', filename='images/default-place.png') }}" alt="no-image">
+                            {% endif %}
+                        </div>
+                        <div class="list-item-content">
+                            <h4>{{ c.place_name }}</h4>
+                            <div class="comment-text">{{ c.comment_text }}</div>
+                            <div class="comment-date">
+                                <i class="far fa-clock"></i> {{ c.created_at.strftime('%d %B %Y, %H:%M') }}
+                            </div>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('main.place_detail', place_id=c.place_id) }}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> Lihat
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state" style="text-align: center; padding: var(--spacing-xl);">
+                <i class="fas fa-comment-slash" style="font-size: 3rem; color: var(--text-lighter); margin-bottom: var(--spacing-md);"></i>
+                <p>Belum ada komentar yang Anda buat. Mulailah berbagi pengalaman wisata Anda!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

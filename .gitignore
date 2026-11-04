@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# Flask instance
+instance/
+
+# IDE
+.vscode/
+
+# Testing cache
+.pytest_cache/

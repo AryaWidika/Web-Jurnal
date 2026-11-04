@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<style>
+body, html {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+.register-bg {
+    height: 100vh;
+    width: 100vw;
+    position: fixed;
+    top: 0; left: 0;
+    background: url('{{ url_for('static', filename='images/mountains-bg.jpg') }}') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 0;
+}
+.register-card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.15);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+    width: 100%;
+    max-width: 400px;
+    padding: 2.5rem 2rem 2rem 2rem;
+    color: #fff;
+    text-align: center;
+}
+.register-card h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    color: #fff;
+}
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+.register-input {
+    padding: 0.85rem 1.1rem;
+    border-radius: 2rem;
+    border: none;
+    background: rgba(255,255,255,0.25);
+    color: #222;
+    font-size: 1rem;
+    outline: none;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 8px rgba(31,38,135,0.08);
+    transition: background 0.2s;
+}
+.register-input:focus {
+    background: rgba(255,255,255,0.4);
+}
+.register-btn {
+    width: 100%;
+    padding: 0.85rem 0;
+    border-radius: 2rem;
+    border: none;
+    background: #fff;
+    color: #6e6bb7;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(31,38,135,0.08);
+    margin-top: 0.5rem;
+    transition: background 0.2s, color 0.2s;
+}
+.register-btn:hover {
+    background: #6e6bb7;
+    color: #fff;
+}
+.register-footer {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: #fff;
+}
+.register-footer a {
+    color: #fff;
+    text-decoration: underline;
+    font-weight: 600;
+}
+</style>
+<div class="register-bg">
+    <div class="register-card">
+        <h2>Register</h2>
+        <form class="register-form" method="POST" action="{{ url_for('auth.register') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="username" class="register-input" placeholder="Username" required>
+            <input type="email" name="email" class="register-input" placeholder="Email ID" required>
+            <input type="password" name="password" class="register-input" placeholder="Password" required>
+            <input type="password" name="confirm_password" class="register-input" placeholder="Confirm Password" required>
+            <button type="submit" class="register-btn">Register</button>
+        </form>
+        <div class="register-footer">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

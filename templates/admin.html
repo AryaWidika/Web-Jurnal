@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin{% endblock %}
+{% block content %}
+<style>
+  .admin-card { max-width:1000px; margin:0 auto; padding:20px; background:#fff; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.05); margin-bottom:30px; } 
+  .place-row { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid #eee; }
+  .place-img { width:140px; height:90px; object-fit:cover; border-radius:4px; }
+  .upload-form { margin-left:auto; }
+  .upload-btn { background:#007bff; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; }
+  .table { width:100%; border-collapse:collapse; margin-top:15px; }
+  .table th, .table td { padding:10px; text-align:left; border-bottom:1px solid #eee; }
+  .table th { background:#f8f9fa; }
+  .btn { padding:6px 10px; border:none; border-radius:4px; cursor:pointer; font-size:14px; }
+  .btn-danger { background:#dc3545; color:white; }
+  .btn-warning { background:#ffc107; color:black; }
+  .badge { padding:4px 8px; border-radius:12px; font-size:12px; }
+  .badge-admin { background:#28a745; color:white; }
+</style>
+
+<!-- Manajemen Pengguna -->
+<div class="admin-card">
+  <h2>Manajemen Pengguna</h2>
+  <p>Kelola daftar pengguna dan hak akses admin.</p>
+  
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Status</th>
+        <th>Lokasi</th>
+        <th>No. Telepon</th>
+        <th>Kategori Favorit</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user.username }}</td>
+          <td>
+            {% if user.is_admin %}
+              <span class="badge badge-admin">Admin</span>
+            {% else %}
+              <span class="badge">Pengguna</span>
+            {% endif %}
+          </td>
+          <td>{{ user.location or '-' }}</td>
+          <td>{{ user.phone or '-' }}</td>
+          <td>{{ user.preferred_categories or '-' }}</td>
+          <td>
+            {% if user.id != current_user.id %}
+              <form style="display:inline" action="{{ url_for('main.toggle_admin', user_id=user.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-warning">
+                  {% if user.is_admin %}Cabut Admin{% else %}Jadikan Admin{% endif %}
+                </button>
+              </form>
+              <form style="display:inline" action="{{ url_for('main.delete_user', user_id=user.id) }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin ingin menghapus pengguna ini?')">Hapus</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Upload Gambar Tempat Wisata -->
+<div class="admin-card">
+  <h2>Upload Gambar untuk Tempat Wisata</h2>
+  <p>Tambahkan gambar manual melalui form ini (akan disimpan sebagai <code>place_&lt;Place_Id&gt;.&lt;ext&gt;</code> di folder <code>static/images</code>).</p>
+
+  {% for p in places %}
+    <div class="place-row">
+      {% if p.image_path.startswith('http') %}
+        <img src="{{ p.image_path }}" alt="{{ p.Place_Name }}" class="place-img">
+      {% else %}
+        <img src="{{ url_for('static', filename=p.image_path) }}" alt="{{ p.Place_Name }}" class="place-img">
+      {% endif %}
+      <div>
+        <strong>{{ p.Place_Name }}</strong>
+        <div>Kategori: {{ p.Category }} | Kota: {{ p.City }} | Rating: {{ "{:.1f}".format(p.Rating) }}</div>
+      </div>
+      <form class="upload-form" action="{{ url_for('main.upload_image', place_id=p.Place_Id) }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" name="image" accept="image/*" required>
+        <button class="upload-btn" type="submit">Upload</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

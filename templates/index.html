@@ -1,0 +1,841 @@
+{% extends "base.html" %}
+{% block title %}Beranda | Rekomendasi Wisata{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --orange: #ff6b00;
+        --orange-light: #ff8533;
+        --orange-dark: #cc5500;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: url('{{ url_for('static', filename='images/hero-bg.jpg') }}') center/cover;
+        position: relative;
+        color: white;
+        padding: 4rem 2rem;
+        margin: -2rem -1.5rem 2rem;
+        text-align: center;
+        height: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 800px;
+    }
+
+    .hero-section h2 {
+        color: white;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .hero-section p {
+        opacity: 0.9;
+        font-size: 1.25rem;
+        margin: 0 auto 2rem;
+    }
+
+    /* Search Bar */
+
+    /* Carousel dots styling */
+    .carousel-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .carousel-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #e6e6e6;
+        border: none;
+        cursor: pointer;
+        transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        padding: 0;
+    }
+
+    .carousel-dot.active {
+        background: var(--orange);
+        transform: scale(1.25);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .search-container {
+        position: relative;
+        z-index: 10;
+        background: white;
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        margin-top: -4rem;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .search-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 1rem;
+        align-items: end;
+    }
+
+    .search-group {
+        position: relative;
+    }
+
+    .search-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        background: #f8fafc;
+        transition: all 0.2s;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+    }
+
+    .search-btn {
+        background: var(--orange);
+        color: white;
+        border: none;
+        padding: 0.75rem 2rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        height: 100%;
+        min-height: 2.75rem;
+        white-space: nowrap;
+    }
+
+    .search-btn:hover {
+        background: var(--orange-dark);
+        transform: translateY(-1px);
+    }
+
+    .search-icon {
+        margin-right: 0.5rem;
+    }
+
+    /* Recommendation Form */
+    .recommend-form {
+        background: var(--surface);
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        margin-bottom: 2rem;
+    }
+
+    .recommend-form h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+
+    .recommend-form p {
+        color: var(--text-light);
+        margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    .form-select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        background-color: #fff;
+        color: #2d3748;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+        padding-right: 2.5rem;
+    }
+
+    .form-select:focus {
+        outline: none;
+        border-color: var(--orange);
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+    }
+
+    .form-select:hover {
+        border-color: #cbd5e0;
+    }
+    
+    .form-select option {
+        font-weight: 500;
+        padding: 0.5rem;
+    }
+
+    .recommend-btn {
+        width: 100%;
+        padding: 0.75rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .recommend-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    /* Place Grid */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 3.5rem 0 2rem;
+        padding: 0 0.5rem;
+    }
+
+    .section-header h3 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-header h3 i {
+        color: var(--orange);
+    }
+
+    .destinations-section {
+        padding: 2rem 0;
+    }
+
+    .destination-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+        padding: 0.5rem;
+    }
+
+    .destination-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin: 0 -1rem;
+        padding: 1rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .destination-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    .destination-row .destination-card {
+        scroll-snap-align: start;
+        min-width: 300px;
+    }
+
+    .section-controls {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-left: auto;
+    }
+
+    .section-control-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        background: white;
+        border: 1px solid #e2e8f0;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .section-control-btn:hover {
+        background: var(--orange);
+        color: white;
+        border-color: var(--orange);
+    }
+
+    @media (min-width: 1400px) {
+        .destination-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .destination-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 992px) {
+        .destination-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .destination-grid {
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1rem;
+        }
+        
+        .section-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+            padding: 0 1rem;
+        }
+        
+        .section-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .section-controls {
+            display: none;
+        }
+    }
+
+    .destination-card {
+        background: white;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .destination-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .destination-image {
+        position: relative;
+        width: 100%;
+        padding-top: 66%; /* 3:2 aspect ratio */
+        overflow: hidden;
+        background-color: #f3f4f6;
+    }
+
+    .destination-image img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .destination-card:hover .destination-image img {
+        transform: scale(1.08);
+    }
+    
+    .destination-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 107, 0, 0.9);
+        color: white;
+        padding: 0.4rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        z-index: 2;
+    }
+
+    .destination-favorite {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        color: #718096;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 2;
+    }
+
+    .destination-favorite:hover {
+        background: white;
+        color: #e53e3e;
+        transform: scale(1.1);
+    }
+
+    .destination-content {
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    .destination-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #1a202c;
+        margin: 0 0 0.5rem;
+        line-height: 1.4;
+    }
+
+    .destination-title a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .destination-title a:hover {
+        color: var(--orange);
+    }
+
+    .destination-description {
+        color: #4a5568;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        flex-grow: 1;
+    }
+
+    .destination-description p {
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .destination-location {
+        font-size: 0.9rem;
+        color: #718096;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .destination-location i {
+        color: var(--orange);
+        font-size: 1rem;
+    }
+
+    .destination-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .destination-rating {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .rating-stars {
+        color: #f6ad55;
+        display: flex;
+        gap: 0.15rem;
+        font-size: 0.85rem;
+    }
+
+    .rating-score {
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.9rem;
+    }
+
+    .meta-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #718096;
+        font-size: 0.85rem;
+    }
+
+    .meta-item i {
+        color: var(--orange);
+        font-size: 0.9rem;
+    }
+    
+    .meta-item span {
+        font-weight: 500;
+    }
+
+    .meta-price {
+        font-weight: 700;
+        color: #2d3748;
+        font-size: 1.1rem;
+    }
+
+    .meta-price span {
+        color: #718096;
+        font-size: 0.85rem;
+        font-weight: 400;
+    }
+
+    .destination-footer {
+        margin-top: 1.25rem;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .view-more-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--orange);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.75rem;
+        background: rgba(255, 107, 0, 0.08);
+        transition: all 0.2s ease;
+    }
+
+    .view-more-btn:hover {
+        background: rgba(255, 107, 0, 0.15);
+        transform: translateX(2px);
+    }
+
+    .view-more-btn i {
+        transition: transform 0.2s ease;
+    }
+
+    .view-more-btn:hover i {
+        transform: translateX(3px);
+    }
+
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .place-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+    }
+</style>
+
+<div class="hero-section">
+    <div class="hero-content">
+        <h2>Temukan Destinasi Wisata Impian Anda</h2>
+        <p>Jelajahi ribuan tempat wisata menarik dan dapatkan rekomendasi khusus sesuai preferensi Anda.</p>
+    </div>
+</div>
+
+<div class="search-container">
+    <form method="get" action="{{ url_for('main.index') }}" class="search-form">
+        <div class="search-group">
+            <label class="search-label">Destinasi</label>
+            <input type="text" name="q" placeholder="Cari tempat wisata..." value="{{ request.args.get('q','') }}" class="search-input">
+        </div>
+        <div class="search-group">
+            <label class="search-label">Kategori</label>
+            <select name="category" class="search-input">
+                <option value="">Semua Kategori</option>
+                {% for category in categories %}
+                    <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="search-btn">
+            <i class="fas fa-search search-icon"></i> Cari
+        </button>
+    </form>
+</div>
+
+{% if error_model %}
+<div class="alert danger">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>Error:</strong> Gagal memuat model rekomendasi dari file CSV. Harap periksa konsol server Anda.
+</div>
+{% endif %}
+
+<div class="recommend-form">
+    <h3><i class="fas fa-magic"></i> Dapatkan Rekomendasi Tempat Wisata</h3>
+    <p>Pilih kategori dan dengan siapa Anda akan berwisata untuk mendapatkan rekomendasi tempat yang sesuai dengan preferensi Anda.</p>
+    
+    <form action="{{ url_for('main.recommend') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label" for="category">
+                    <i class=></i> Pilih Kategori Wisata:
+                </label>
+                <select id="category" name="category" required class="form-select">
+                    <option value="">-- Pilih Kategori --</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="partner">
+                    <i class=></i> Dengan Siapa Anda Akan Berwisata?
+                </label>
+                <select id="partner" name="partner" required class="form-select">
+                    <option value="">-- Pilih Partner --</option>
+                    {% for p in partner %}
+                        <option value="{{ p }}">
+                            {% if p == 'sendiri' %}
+                                <i class="fas fa-user"></i> Solo Travel
+                            {% elif p == 'teman' %}
+                                <i class="fas fa-user-friends"></i> Bersama Teman
+                            {% elif p == 'keluarga' %}
+                                <i class="fas fa-home"></i> Bersama Keluarga
+                            {% else %}
+                                {{ p|title }}
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="recommend-btn">
+            <i class="fas fa-search-location"></i> Rekomendasikan Sekarang
+        </button>
+    </form>
+</div>
+
+<div class="destinations-section">
+    <div class="section-header">
+        <h3>
+            {% if selected_category %}
+                <i class="fas fa-tag"></i> Tempat Wisata Kategori "{{ selected_category }}"
+            {% else %}
+                <i class="fas fa-star"></i> Rekomendasi Tempat Terpopuler
+            {% endif %}
+        </h3>
+        {# Removed category selector and left/right arrows per request #}
+    </div>
+
+    <div class="destination-grid">
+    {% for place in top_places %}
+    <div class="destination-card">
+        <div class="destination-badge">{{ place.Category }}</div>
+        {# compute saved ids once per page and mark hearts accordingly #}
+        {% set saved_ids = (current_user.saved_recommendations or '').split(',') if current_user.is_authenticated else [] %}
+        <button class="destination-favorite" data-place-id="{{ place.Place_Id }}" aria-pressed="{% if current_user.is_authenticated and (place.Place_Id|string) in saved_ids %}true{% else %}false{% endif %}">
+            <i class="{% if current_user.is_authenticated and (place.Place_Id|string) in saved_ids %}fas fa-heart{% else %}far fa-heart{% endif %}"></i>
+        </button>
+        <a href="{{ url_for('main.place_detail', place_id=place.Place_Id) }}" class="destination-image">
+            {% if place.image_path and place.image_path.startswith('http') %}
+                <img src="{{ place.image_path }}"
+                     alt="{{ place.Place_Name }}"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.jpg') }}'"
+                     loading="lazy">
+            {% else %}
+                <img src="{{ url_for('static', filename=place.image_path) }}"
+                     alt="{{ place.Place_Name }}"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/default.jpg') }}'"
+                     loading="lazy">
+            {% endif %}
+        </a>
+        <div class="destination-content">
+            <div class="destination-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>{{ place.City }}</span>
+            </div>
+            <h3 class="destination-title">
+                <a href="{{ url_for('main.place_detail', place_id=place.Place_Id) }}">{{ place.Place_Name }}</a>
+            </h3>
+            <div class="destination-description">
+                <p>{{ place.Description[:120] ~ '...' if place.Description and place.Description|length > 120 else place.Description }}</p>
+            </div>
+            <div class="destination-meta">
+                <div class="meta-info">
+                    <div class="destination-rating">
+                        <div class="rating-stars">
+                            {% set rating = place.Rating|float %}
+                            {% for i in range(5) %}
+                                {% if i < rating|round(0, 'floor') %}
+                                    <i class="fas fa-star"></i>
+                                {% elif (rating - i)|round(1) >= 0.5 %}
+                                    <i class="fas fa-star-half-alt"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="rating-score">{{ "{:.1f}".format(place.Rating) }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('main.place_detail', place_id=place.Place_Id) }}" class="view-more-btn">
+                    <span>Lihat Detail</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function scrollDestinations(direction) {
+    const container = document.querySelector('.destination-grid');
+    if (!container) return;
+    const scrollAmount = 350; // Adjust this value based on card width + gap
+    const currentScroll = container.scrollLeft;
+    const newScroll = currentScroll + (direction * scrollAmount);
+    container.scrollTo({ left: newScroll, behavior: 'smooth' });
+}
+
+// Add favorite functionality with AJAX POST to server-side toggle endpoint
+(function(){
+    const csrfToken = "{{ csrf_token() }}";
+    const endpointTemplate = "{{ url_for('main.save_recommendation', place_id=0) }}"; // will replace 0 with actual id
+
+    document.querySelectorAll('.destination-favorite').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            if (!this.dataset || !this.dataset.placeId) return;
+            const placeId = this.dataset.placeId;
+            const icon = this.querySelector('i');
+            btn.disabled = true;
+            try {
+                const url = endpointTemplate.replace('/0', '/' + placeId);
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'same-origin'
+                });
+                if (!resp.ok) {
+                    console.error('Failed to toggle saved place', resp.status);
+                } else {
+                    try {
+                        const data = await resp.json();
+                        if (data && data.success) {
+                            const nowSaved = !!data.saved;
+                            if (nowSaved) {
+                                icon.classList.remove('far'); icon.classList.add('fas'); icon.style.color = '#e53e3e'; btn.setAttribute('aria-pressed','true');
+                            } else {
+                                icon.classList.remove('fas'); icon.classList.add('far'); icon.style.color = '#718096'; btn.setAttribute('aria-pressed','false');
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Invalid JSON from save endpoint', err);
+                    }
+                }
+            } catch (err) {
+                console.error('Error toggling saved place', err);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+})();
+
+(function(){
+    const container = document.querySelector('.destination-row') || document.querySelector('.destination-grid');
+    if (!container) return;
+    const leftBtn = document.querySelector('.section-control-btn:nth-of-type(1)');
+    const rightBtn = document.querySelector('.section-control-btn:nth-of-type(2)');
+    function updateArrows(){
+        const max = container.scrollWidth - container.clientWidth;
+        if (leftBtn) leftBtn.disabled = container.scrollLeft <= 5;
+        if (rightBtn) rightBtn.disabled = container.scrollLeft >= (max - 5);
+    }
+    if (leftBtn) leftBtn.addEventListener('click', (e)=>{ e.preventDefault(); scrollDestinations(-1); });
+    if (rightBtn) rightBtn.addEventListener('click', (e)=>{ e.preventDefault(); scrollDestinations(1); });
+    container.addEventListener('scroll', updateArrows);
+    window.addEventListener('resize', updateArrows);
+    setTimeout(updateArrows, 50);
+})();
+</script>
+
+{% endblock %}
